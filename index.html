@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Proxy Кошечка</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #fff5f8);
+    --text: var(--tg-theme-text-color, #3a2a33);
+    --button: var(--tg-theme-button-color, #ff8fb1);
+    --button-text: var(--tg-theme-button-text-color, #ffffff);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px;
+    min-height: 100vh;
+  }
+  .cat {
+    font-size: 96px;
+    animation: bounce 2.2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-12px) rotate(-4deg); }
+  }
+  h1 { font-size: 22px; margin: 12px 0 4px; }
+  p.sub { opacity: .7; margin: 0 0 24px; text-align: center; }
+  .card {
+    width: 100%;
+    max-width: 360px;
+    background: rgba(255,255,255,.6);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card .label { font-weight: 600; }
+  .card .ping { font-size: 13px; opacity: .6; }
+  button.primary {
+    width: 100%;
+    max-width: 360px;
+    background: var(--button);
+    color: var(--button-text);
+    border: none;
+    border-radius: 16px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+  <div class="cat" id="cat">🐱</div>
+  <h1>Кошечка дремлет и охраняет твой трафик</h1>
+  <p class="sub">Нажми на сервер, чтобы кошечка туда переползла</p>
+
+  <div class="card" data-server="nl">
+    <span class="label">🇳🇱 Амстердам</span>
+    <span class="ping">12 мс — мур-мур</span>
+  </div>
+  <div class="card" data-server="de">
+    <span class="label">🇩🇪 Франкфурт</span>
+    <span class="ping">9 мс — мур-мур</span>
+  </div>
+  <div class="card" data-server="sg">
+    <span class="label">🇸🇬 Сингапур</span>
+    <span class="ping">154 мс — кошечка далеко</span>
+  </div>
+
+  <button class="primary" id="getConfigBtn">Получить ключ 🐾</button>
+
+<script>
+  const tg = window.Telegram?.WebApp;
+  tg?.ready();
+  tg?.expand();
+
+  const cat = document.getElementById("cat");
+  let selectedServer = null;
+
+  document.querySelectorAll(".card").forEach((card) => {
+    card.addEventListener("click", () => {
+      document.querySelectorAll(".card").forEach((c) => (c.style.outline = "none"));
+      card.style.outline = "2px solid var(--button)";
+      selectedServer = card.dataset.server;
+      cat.textContent = "🐈";
+      setTimeout(() => (cat.textContent = "🐱"), 600);
+    });
+  });
+
+  document.getElementById("getConfigBtn").addEventListener("click", () => {
+    if (!tg) {
+      alert("Открой меня внутри Telegram, чтобы кошечка сработала 🐾");
+      return;
+    }
+    // Передаём выбор обратно боту — он сам обработает оплату/выдачу конфига
+    tg.sendData(JSON.stringify({ action: "get_config", server: selectedServer || "nl" }));
+  });
+</script>
+</body>
+</html>
